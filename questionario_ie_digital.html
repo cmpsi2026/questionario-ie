@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autoavaliação de Inteligência Emocional</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f3fb; color: #1a1a2e; min-height: 100vh; }
+
+  .header { background: #4A3DAF; color: white; padding: 2rem 2.5rem 1.5rem; }
+  .header h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .header p { font-size: 0.9rem; opacity: 0.85; font-style: italic; }
+
+  .container { max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .escala-box { background: white; border-radius: 12px; padding: 1.2rem 1.5rem; margin-bottom: 2rem; border: 1px solid #e0ddf7; }
+  .escala-box p { font-size: 0.875rem; color: #444; margin-bottom: 0.9rem; }
+  .escala-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .escala-item { text-align: center; padding: 0.5rem 0.3rem; border-radius: 8px; font-size: 0.78rem; }
+  .escala-item strong { display: block; font-size: 1.1rem; color: #4A3DAF; }
+  .e1 { background: #fef0f0; } .e2 { background: #fef8ec; } .e3 { background: #f4f3fb; }
+  .e4 { background: #eaf3de; } .e5 { background: #eeedfe; }
+
+  .pilar-section { margin-bottom: 2rem; }
+  .pilar-header { display: flex; align-items: center; gap: 12px; padding: 0.9rem 1.2rem; border-radius: 12px 12px 0 0; border-bottom: none; }
+  .pilar-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .pilar-header h2 { font-size: 1rem; font-weight: 700; }
+  .pilar-header .pilar-score { margin-left: auto; font-size: 0.85rem; font-weight: 600; }
+
+  .p-autoconsc .pilar-header { background: #EEEDFE; color: #3C3489; }
+  .p-autoconsc .pilar-dot { background: #4A3DAF; }
+  .p-autocontrol .pilar-header { background: #E1F5EE; color: #085041; }
+  .p-autocontrol .pilar-dot { background: #1D9E75; }
+  .p-empatia .pilar-header { background: #FBEAF0; color: #72243E; }
+  .p-empatia .pilar-dot { background: #D4537E; }
+  .p-social .pilar-header { background: #E6F1FB; color: #0C447C; }
+  .p-social .pilar-dot { background: #185FA5; }
+
+  .questoes-card { background: white; border-radius: 0 0 12px 12px; border: 1px solid #e8e8f0; border-top: none; overflow: hidden; }
+  .questao-row { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1.2rem; border-bottom: 1px solid #f0f0f8; transition: background .15s; }
+  .questao-row:last-child { border-bottom: none; }
+  .questao-row:hover { background: #fafafa; }
+  .q-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; color: #4A3DAF; background: #f4f3fb; }
+  .q-texto { flex: 1; font-size: 0.875rem; line-height: 1.5; color: #333; }
+  .q-escala { display: flex; gap: 6px; flex-shrink: 0; }
+  .q-escala label { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  .q-escala label span { font-size: 0.7rem; color: #aaa; }
+  .q-escala input[type=radio] { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ddd; cursor: pointer; transition: all .15s; position: relative; }
+  .q-escala input[type=radio]:checked { border-color: #4A3DAF; background: #4A3DAF; }
+  .q-escala input[type=radio]:hover:not(:checked) { border-color: #9990e0; background: #f4f3fb; }
+
+  .p-autoconsc .q-escala input[type=radio]:checked { background: #4A3DAF; border-color: #4A3DAF; }
+  .p-autocontrol .q-escala input[type=radio]:checked { background: #1D9E75; border-color: #1D9E75; }
+  .p-empatia .q-escala input[type=radio]:checked { background: #D4537E; border-color: #D4537E; }
+  .p-social .q-escala input[type=radio]:checked { background: #185FA5; border-color: #185FA5; }
+
+  .progresso-bar { height: 4px; background: #eee; margin-bottom: 1.5rem; border-radius: 2px; }
+  .progresso-fill { height: 100%; background: #4A3DAF; border-radius: 2px; width: 0%; transition: width .3s; }
+
+  .btn-calcular { display: block; width: 100%; padding: 1rem; background: #4A3DAF; color: white; font-size: 1rem; font-weight: 700; border: none; border-radius: 12px; cursor: pointer; margin-top: 2rem; transition: background .2s; }
+  .btn-calcular:hover { background: #3C3489; }
+  .btn-calcular:disabled { background: #aaa; cursor: not-allowed; }
+
+  .resultado { display: none; background: white; border-radius: 12px; padding: 1.5rem; margin-top: 2rem; border: 1px solid #e0ddf7; }
+  .resultado h3 { font-size: 1.1rem; color: #4A3DAF; margin-bottom: 1.2rem; font-weight: 700; }
+
+  .resultado-pilares { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .resultado-pilar { padding: 1rem 1.2rem; border-radius: 10px; }
+  .rp-titulo { font-size: 0.8rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .rp-score { font-size: 2rem; font-weight: 700; line-height: 1; }
+  .rp-max { font-size: 0.75rem; opacity: 0.7; }
+  .rp-barra { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.4); margin-top: 0.6rem; }
+  .rp-barra-fill { height: 100%; border-radius: 3px; background: rgba(255,255,255,0.85); transition: width 1s ease; }
+  .rp-label { font-size: 0.72rem; margin-top: 0.4rem; opacity: 0.85; }
+
+  .rp-autoconsc { background: #EEEDFE; color: #3C3489; }
+  .rp-autocontrol { background: #E1F5EE; color: #085041; }
+  .rp-empatia { background: #FBEAF0; color: #72243E; }
+  .rp-social { background: #E6F1FB; color: #0C447C; }
+
+  .reflexao { background: #f4f3fb; border-radius: 10px; padding: 1.2rem; margin-top: 1rem; }
+  .reflexao h4 { font-size: 0.9rem; color: #4A3DAF; font-weight: 700; margin-bottom: 0.8rem; }
+  .reflexao textarea { width: 100%; border: 1px solid #d0cdf0; border-radius: 8px; padding: 0.7rem; font-size: 0.875rem; font-family: inherit; resize: vertical; min-height: 80px; background: white; color: #333; }
+  .reflexao textarea:focus { outline: none; border-color: #4A3DAF; }
+
+  .btn-imprimir { display: block; width: 100%; padding: 0.8rem; background: white; color: #4A3DAF; font-size: 0.9rem; font-weight: 600; border: 2px solid #4A3DAF; border-radius: 12px; cursor: pointer; margin-top: 1rem; transition: all .2s; }
+  .btn-imprimir:hover { background: #4A3DAF; color: white; }
+
+  .rodape { text-align: center; font-size: 0.78rem; color: #999; margin-top: 2rem; padding-bottom: 2rem; font-style: italic; }
+
+  @media (max-width: 600px) {
+    .container { padding: 1rem; }
+    .header { padding: 1.5rem 1rem 1rem; }
+    .q-escala label span { display: none; }
+    .resultado-pilares { grid-template-columns: 1fr 1fr; }
+    .escala-grid { grid-template-columns: 1fr 1fr; }
+    .escala-item:last-child { grid-column: span 2; }
+  }
+
+  @media print {
+    body { background: white; }
+    .btn-calcular, .btn-imprimir { display: none; }
+    .resultado { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Autoavaliação de Inteligência Emocional</h1>
+  <p>Liderar com Inteligência Emocional: Decisões que Transformam Pessoas e Resultados</p>
+</div>
+
+<div class="container">
+
+  <div class="escala-box">
+    <p><strong>Como responder:</strong> Para cada afirmativa, marque um número de 1 a 5 conforme a escala abaixo. Seja honesto(a) — não há resposta certa ou errada.</p>
+    <div class="escala-grid">
+      <div class="escala-item e1"><strong>1</strong>Raramente / Nunca</div>
+      <div class="escala-item e2"><strong>2</strong>Poucas vezes</div>
+      <div class="escala-item e3"><strong>3</strong>Às vezes</div>
+      <div class="escala-item e4"><strong>4</strong>Frequentemente</div>
+      <div class="escala-item e5"><strong>5</strong>Quase sempre / Sempre</div>
+    </div>
+  </div>
+
+  <div class="progresso-bar"><div class="progresso-fill" id="progresso"></div></div>
+
+  <div id="form-questoes"></div>
+
+  <button class="btn-calcular" id="btn-calcular" disabled onclick="calcular()">
+    Calcular meu resultado
+  </button>
+
+  <div class="resultado" id="resultado">
+    <h3>Seu perfil de Inteligência Emocional</h3>
+    <div class="resultado-pilares" id="resultado-pilares"></div>
+
+    <div class="reflexao">
+      <h4>Reflexão pessoal</h4>
+      <p style="font-size:0.82rem;color:#666;margin-bottom:0.6rem;">Qual pilar chamou mais atenção? Descreva uma situação concreta onde essa percepção faz sentido para você.</p>
+      <textarea placeholder="Escreva sua reflexão aqui..."></textarea>
+    </div>
+
+    <p style="font-size:0.78rem;color:#999;margin-top:1rem;font-style:italic;text-align:center;">Este instrumento é de uso pessoal e reflexivo. Não existe pontuação ideal — existe autoconhecimento honesto.</p>
+
+    <button class="btn-imprimir" onclick="window.print()">Imprimir / Salvar como PDF</button>
+  </div>
+
+  <p class="rodape">Palestra: Liderar com Inteligência Emocional · Baseado no modelo de Goleman para organizações</p>
+</div>
+
+<script>
+const pilares = [
+  {
+    id: 'autoconsc', nome: 'Autoconsciência', classe: 'p-autoconsc', rpClasse: 'rp-autoconsc',
+    questoes: [
+      'Consigo identificar com precisão o que estou sentindo no momento em que a emoção acontece.',
+      'Reconheço como minhas emoções influenciam minhas decisões e meu comportamento como gestor(a).',
+      'Percebo quando estou sob pressão excessiva antes que isso afete minha atuação profissional.',
+      'Tenho clareza sobre meus pontos fortes e limitações emocionais no exercício da liderança.'
+    ]
+  },
+  {
+    id: 'autocontrol', nome: 'Autocontrole', classe: 'p-autocontrol', rpClasse: 'rp-autocontrol',
+    questoes: [
+      'Consigo manter o equilíbrio emocional em situações de pressão, conflito ou crítica.',
+      'Antes de reagir em situações difíceis, consigo me pausar e escolher como responder.',
+      'Mesmo em momentos de frustração, mantenho postura profissional e respeitosa com minha equipe.',
+      'Adapto-me com equilíbrio a mudanças inesperadas ou decisões que discordo no ambiente de trabalho.'
+    ]
+  },
+  {
+    id: 'empatia', nome: 'Empatia', classe: 'p-empatia', rpClasse: 'rp-empatia',
+    questoes: [
+      'Consigo perceber o estado emocional das pessoas da minha equipe, mesmo quando não verbalizam.',
+      'Adapto minha comunicação levando em conta o momento e as necessidades emocionais de cada pessoa.',
+      'Demonstro interesse genuíno pelas dificuldades e perspectivas dos servidores que lidero.',
+      'Consigo me colocar no lugar do outro antes de tomar decisões que impactam minha equipe.'
+    ]
+  },
+  {
+    id: 'social', nome: 'Habilidades Sociais', classe: 'p-social', rpClasse: 'rp-social',
+    questoes: [
+      'Conduzo conversas difíceis — feedbacks, conflitos, cobranças — de forma construtiva e respeitosa.',
+      'Construo relações de confiança com minha equipe e pares, mesmo em ambientes de alta pressão.',
+      'Influencio positivamente o clima organizacional por meio da minha postura e comunicação.',
+      'Mobilizo pessoas em torno de objetivos comuns, gerando engajamento e cooperação na equipe.'
+    ]
+  }
+];
+
+let qNum = 0;
+const form = document.getElementById('form-questoes');
+
+pilares.forEach(pilar => {
+  const section = document.createElement('div');
+  section.className = 'pilar-section ' + pilar.classe;
+
+  const header = document.createElement('div');
+  header.className = 'pilar-header';
+  header.innerHTML = `<div class="pilar-dot"></div><h2>${pilar.nome}</h2><span class="pilar-score" id="score-${pilar.id}">0 / 20</span>`;
+  section.appendChild(header);
+
+  const card = document.createElement('div');
+  card.className = 'questoes-card';
+
+  pilar.questoes.forEach(q => {
+    qNum++;
+    const row = document.createElement('div');
+    row.className = 'questao-row';
+
+    const num = document.createElement('div');
+    num.className = 'q-num';
+    num.textContent = String(qNum).padStart(2, '0');
+
+    const texto = document.createElement('div');
+    texto.className = 'q-texto';
+    texto.textContent = q;
+
+    const escala = document.createElement('div');
+    escala.className = 'q-escala';
+    for (let v = 1; v <= 5; v++) {
+      const lbl = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = `q${qNum}`;
+      input.value = v;
+      input.dataset.pilar = pilar.id;
+      input.addEventListener('change', atualizar);
+      const span = document.createElement('span');
+      span.textContent = v;
+      lbl.appendChild(input);
+      lbl.appendChild(span);
+      escala.appendChild(lbl);
+    }
+
+    row.appendChild(num);
+    row.appendChild(texto);
+    row.appendChild(escala);
+    card.appendChild(row);
+  });
+
+  section.appendChild(card);
+  form.appendChild(section);
+});
+
+function atualizar() {
+  const total = 16;
+  let respondidas = 0;
+  const scores = {};
+  pilares.forEach(p => { scores[p.id] = 0; });
+
+  document.querySelectorAll('input[type=radio]:checked').forEach(input => {
+    respondidas++;
+    scores[input.dataset.pilar] += parseInt(input.value);
+  });
+
+  pilares.forEach(p => {
+    const el = document.getElementById('score-' + p.id);
+    if (el) el.textContent = scores[p.id] + ' / 20';
+  });
+
+  const pct = Math.round((respondidas / total) * 100);
+  document.getElementById('progresso').style.width = pct + '%';
+  document.getElementById('btn-calcular').disabled = respondidas < total;
+}
+
+function calcular() {
+  const scores = {};
+  pilares.forEach(p => { scores[p.id] = 0; });
+  document.querySelectorAll('input[type=radio]:checked').forEach(input => {
+    scores[input.dataset.pilar] += parseInt(input.value);
+  });
+
+  const container = document.getElementById('resultado-pilares');
+  container.innerHTML = '';
+
+  pilares.forEach(p => {
+    const s = scores[p.id];
+    const pct = Math.round((s / 20) * 100);
+    let label = '';
+    if (s <= 8) label = 'Área prioritária de desenvolvimento';
+    else if (s <= 13) label = 'Em desenvolvimento';
+    else label = 'Ponto forte — continue cultivando';
+
+    const div = document.createElement('div');
+    div.className = 'resultado-pilar ' + p.rpClasse;
+    div.innerHTML = `
+      <div class="rp-titulo">${p.nome}</div>
+      <div class="rp-score">${s}<span class="rp-max"> / 20</span></div>
+      <div class="rp-barra"><div class="rp-barra-fill" style="width:0%" data-pct="${pct}"></div></div>
+      <div class="rp-label">${label}</div>
+    `;
+    container.appendChild(div);
+  });
+
+  const resultado = document.getElementById('resultado');
+  resultado.style.display = 'block';
+  resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  setTimeout(() => {
+    document.querySelectorAll('.rp-barra-fill').forEach(el => {
+      el.style.width = el.dataset.pct + '%';
+    });
+  }, 100);
+}
+</script>
+</body>
+</html>
